@@ -28,7 +28,7 @@ npx agent-sdk run --dir agents/hello --message "你在哪裡執行？"
 | `agents/hello/bot/tools/where_am_i.ts` | 自訂工具，檔名就是工具名稱 |
 | `crew/Dockerfile` | crew 的 image |
 | `crew/crew.yaml` | 在艦隊上怎麼執行：上哪些船、資源上限、憑證 |
-| `crew/crew-up.sh` | 部署到艦隊 |
+| `crew/crew-up.sh` | crew 的名稱與 image，`crew-agent deploy` 會執行它 |
 | `.claude/skills/deploy-agent` | 給 coding agent 用的步驟（`.cursor/skills` 指到同一份） |
 
 ## 改成自己的
@@ -49,11 +49,19 @@ token 和密碼不要寫進程式、指示或 Dockerfile。
 
 ## 上艦隊
 
-部署需要平台工具與管理者權限，**請找平台管理者執行**：
+需要：已安裝[開發工具](../README.md#安裝或更新開發工具)與開發者 token、Docker 在執行，而且已經[改成自己的名稱](#改成自己的)。
 
 ```bash
-PLATFORM_DIR=<平台工具的位置> ./crew/crew-up.sh
+crew-agent deploy --crew-dir .               # 建置 image、推送、部署，等到每艘船就緒
+crew-agent aboard <agent> --crew-dir .       # 確認每艘船都有這個 agent
+crew-agent deploy --crew-dir . --manifest    # 只改了 crew.yaml 或憑證時，不重新建置
+crew-agent down --crew-dir .                 # 撤下自己部署的 crew
 ```
+
+- **程式會在其他人的電腦上執行**，部署前沒有人會先審查，請自己確認過內容。
+- 重新部署會重啟每艘船上的這組 crew，進行中的任務會中斷。
+- 第一次部署會帶上你這台機器的 Cursor 登入，艦隊的開發者讀得到它。想用別的憑證，先設定環境變數 `CURSOR_SERVICE_ACCOUNT_KEY` 或 `CURSOR_API_KEY`。
+- 名稱已經有人在用時會停下來，請換一個名稱。
 
 部署後，每艘符合 `crew.yaml` 艦種條件的船上都會有一組，可以從 dashboard 派任務。
 

@@ -54,22 +54,39 @@ npx agent-sdk run --dir agents/<slug> --message "<小任務>"         # 需要 C
 
 ### 5. 部署（先取得使用者同意）
 
-部署需要平台工具、Docker，以及艦隊的管理者權限。先確認使用者有 `PLATFORM_DIR`（平台工具的位置）；
-**沒有就停在這裡**，告訴使用者 agent 已寫好但還沒部署，把專案交給平台管理者執行。
-
-執行前告訴使用者以下影響，等他同意：
-
-- 每艘船上的這組 crew 都會重啟，**進行中的任務會中斷**，工作目錄裡的檔案會清空。
-- 已完成的任務紀錄會留在船上。
-- 所有使用這組 crew 的人都會換成新版。
+**部署前檢查**，缺一項就停下來告訴使用者怎麼補：
 
 ```bash
-PLATFORM_DIR=<平台工具的位置> ./crew/crew-up.sh
+docker info >/dev/null && echo ok                                    # 建置 image 要用
+kubectl --kubeconfig ~/.kube/agent-sdlc.kubeconfig auth whoami       # 連得上艦隊、token 沒過期
+kubectl --kubeconfig ~/.kube/agent-sdlc.kubeconfig -n crew get ds    # 這個 crew 名稱有沒有人在用
 ```
 
-第一次部署會把這台機器的 Cursor 登入放上艦隊，**之後所有人派給這組 crew 的任務都算在那個帳號上**，
-而且艦隊的開發者讀得到那份憑證。部署前要讓使用者知道。共用的 crew 建議改用服務帳號：
-由使用者自己在終端機設定 `CURSOR_SERVICE_ACCOUNT_KEY` 再部署，不要貼進對話。
+- token 過期：向平台管理者要新的，重跑 `curl -sk https://api.<入口網域>/static/dev-tools.sh | DEV_TOKEN='<token>' bash`。
+- `crew-agent` 沒有 `deploy`：是舊版，重跑 `dev-tools.sh` 更新。
+- crew 名稱在 `crew/crew-up.sh` 的 `CREW`。自己的新 crew 要用沒人用過的名稱。
+
+**告訴使用者這些影響，等他同意再執行：**
+
+- 程式會在**每艘符合條件的船，也就是其他人的電腦上**執行。
+- 更新既有的 crew 時，每艘船上的那一組都會重啟，**進行中的任務會中斷**，工作目錄裡的檔案會清空。已完成的任務紀錄會保留。
+- 這組 crew 第一次部署會帶上這台機器的 Cursor 登入。**之後不管誰派任務，都算在這個帳號的額度上**，艦隊的開發者也讀得到它。
+  要改用別的憑證，請使用者自己在終端機設定 `CURSOR_SERVICE_ACCOUNT_KEY` 或 `CURSOR_API_KEY` 再部署，不要貼進對話。
+
+```bash
+crew-agent deploy --crew-dir .               # 建置 image、推送、部署，等到每艘船就緒
+crew-agent deploy --crew-dir . --manifest    # 只改了 crew.yaml 或憑證：不重新建置
+```
+
+- 訊息說**這組 crew 是別人部署的**：先問使用者是要換名稱，還是真的要更新那一組。要更新才加 `--overwrite`，不要自己決定。
+- 部署後沒有就緒：用 `kubectl --kubeconfig ~/.kube/agent-sdlc.kubeconfig -n crew get pods -l fleet/crew=<crew>` 與 `logs` 找原因並回報。
+- 憑證只更新這次有給的，其他沿用。要把模型登入換成這台機器的：部署時加 `UPDATE_LOGIN=1`。
+
+撤下整組 crew（只能撤自己部署的，使用者明確要求才執行）：
+
+```bash
+crew-agent down --crew-dir .
+```
 
 ### 6. 確認上船
 
@@ -84,9 +101,9 @@ crew-agent aboard <slug> --crew-dir .
 
 - **金鑰、token、密碼不進專案也不進 image。** 不寫進 `agent.ts`、`instructions.md`、`Dockerfile`，也不印出來。
 - **操作艦隊一律指定艦隊的 kubeconfig**（`~/.kube/agent-sdlc.kubeconfig`）。
-  不要用環境裡的 `KUBECONFIG`，那可能是別的叢集。`crew-up.sh` 已經這樣做。
+  不要用環境裡的 `KUBECONFIG`，那可能是別的叢集。`crew-agent` 已經這樣做。
 - **連不上艦隊或 registry 時停下來回報**，附上錯誤訊息。不要換路徑、開 tunnel 或改防火牆。
-- **`./crew/crew-up.sh --down` 會撤下整組 crew**，使用者明確要求才執行。
+- **`crew-agent down` 會撤下整組 crew**，使用者明確要求才執行。
 - **只在使用者要求時 commit。**
 
 ## 回報

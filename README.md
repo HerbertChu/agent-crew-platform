@@ -89,7 +89,7 @@ curl -sk https://api.<入口網域>/static/dev-tools.sh | bash
 
 會裝到你的家目錄，不需要 root：
 
-- `crew-agent` 指令：產生新 agent 的骨架、確認每艘船上有哪些 agent（需要 `python3`）
+- `crew-agent` 指令：產生新 agent 的骨架、把 crew 部署到艦隊、確認每艘船上有哪些 agent（需要 `python3`，部署另外需要 Docker）
 - 給 Claude Code 與 Cursor 用的 `crew-agent` skill
 - `kubectl`（缺少時）
 - Apple Silicon Mac 的 dashboard（這台機器要先加入艦隊）
@@ -119,4 +119,4 @@ open ~/Applications/"Agent Crew Dashboard.app"
 
 ## 寫自己的 agent
 
-從 [agent-crew-example](agent-crew-example) 開始。
+從 [agent-crew-example](agent-crew-example) 開始，寫好後用 `crew-agent deploy` 自己[部署到艦隊](agent-crew-example#上艦隊)。
