@@ -79,6 +79,23 @@ systemd=true
 
 永久退出會刪除這台機器上的 crew 任務紀錄。完成後通知管理者移除節點。
 
+## 安裝或更新開發工具
+
+加入艦隊時已經裝好。之後要更新，或當時沒裝到，執行：
+
+```bash
+curl -sk https://api.<入口網域>/static/dev-tools.sh | bash
+```
+
+會裝到你的家目錄，不需要 root：
+
+- `crew-agent` 指令：產生新 agent 的骨架、確認每艘船上有哪些 agent（需要 `python3`）
+- 給 Claude Code 與 Cursor 用的 `crew-agent` skill
+- `kubectl`（缺少時）
+- Apple Silicon Mac 的 dashboard（這台機器要先加入艦隊）
+
+開發者 token 到期要換新的，就在 `bash` 前面加上 `DEV_TOKEN='<開發者 token>'`。移除：`bash ~/.agent-fleet/tools/uninstall.sh`
+
 ## 安裝 Dashboard
 
 用上面的指令加入艦隊的 Apple Silicon Mac 已經裝好了，在 `~/Applications`。只想看艦隊、不加入機器的話，可以單獨安裝：
