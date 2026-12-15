@@ -75,7 +75,7 @@ kubectl --kubeconfig ~/.kube/agent-sdlc.kubeconfig auth whoami       # 連得上
 kubectl --kubeconfig ~/.kube/agent-sdlc.kubeconfig -n crew get ds    # 這個 crew 名稱有沒有人在用
 ```
 
-- token 過期：向平台管理者要新的，重跑 `curl -sk https://api.<入口網域>/static/dev-tools.sh | DEV_TOKEN='<token>' bash`。
+- token 過期：請使用者到邀請頁 `https://join.<入口網域>/` 選「不提供，只開發 agent」，用同一個帳號產生指令，自己在終端機執行。指令裡有 token，不要請他貼進對話。
 - `crew-agent` 沒有 `deploy`：是舊版，重跑 `dev-tools.sh` 更新。
 - crew 名稱在 `crew/crew-up.sh` 的 `CREW`。自己的新 crew 要用沒人用過的名稱。
 

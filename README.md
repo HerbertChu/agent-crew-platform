@@ -17,7 +17,9 @@
 
 ### 開始之前
 
-向平台管理者索取：
+最簡單的方式是開啟邀請頁 `https://join.<入口網域>/`（向平台管理者索取網址與邀請密碼），輸入帳號，再把產生的指令貼到終端機。不想提供電腦的話選「不提供，只開發 agent」，只會裝開發工具。
+
+要自己組指令的話，向平台管理者索取：
 
 | 項目 | 用途 |
 |---|---|
@@ -92,9 +94,9 @@ curl -sk https://api.<入口網域>/static/dev-tools.sh | bash
 - `crew-agent` 指令：產生新 agent 的骨架、把 crew 部署到艦隊、確認每艘船上有哪些 agent（需要 `python3`，部署另外需要 Docker）
 - 給 Claude Code 與 Cursor 用的 `crew-agent` skill
 - `kubectl`（缺少時）
-- Apple Silicon Mac 的 dashboard（這台機器要先加入艦隊）
+- Apple Silicon Mac 的 dashboard（要先加入艦隊，或用過邀請頁產生的指令）
 
-開發者 token 到期要換新的，就在 `bash` 前面加上 `DEV_TOKEN='<開發者 token>'`。移除：`bash ~/.agent-fleet/tools/uninstall.sh`
+開發者 token 到期時，到邀請頁選「不提供，只開發 agent」，用同一個帳號產生指令再執行一次。移除：`bash ~/.agent-fleet/tools/uninstall.sh`
 
 ## 安裝 Dashboard
 
@@ -108,14 +110,10 @@ open ~/Applications/"Agent Crew Dashboard.app"
 ```
 
 - 目前只有 Apple Silicon 的 macOS 版本。
-- 需要 `kubectl`，以及放在 `~/.kube/agent-sdlc.kubeconfig` 的艦隊設定檔。兩者都可以用這行裝好：
-
-  ```bash
-  curl -sk https://api.<入口網域>/static/dev-tools.sh | DEV_TOKEN='<開發者 token>' bash
-  ```
+- 需要 `kubectl`，以及放在 `~/.kube/agent-sdlc.kubeconfig` 的艦隊設定檔。邀請頁的「不提供，只開發 agent」會把兩者和 dashboard 一起裝好。
 
 - app 沒有 Apple 開發者簽章。用瀏覽器下載的話，第一次要到「系統設定 → 隱私權與安全性」放行；用上面的 `curl` 下載則不用。
-- 開發者 token 到期後，向管理者拿新的，重跑上面那行 `dev-tools.sh`。
+- 開發者 token 到期後，同樣到邀請頁產生指令再執行一次。
 
 ## 寫自己的 agent
 
