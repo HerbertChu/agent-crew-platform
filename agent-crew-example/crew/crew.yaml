@@ -1,0 +1,99 @@
+# 這組 crew 在艦隊上的樣子：每艘符合艦種的船各一個 pod。
+# __CREW__、__IMAGE__、__CREW_PORT__ 由平台的 crew-up.sh 換掉。
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: __CREW__
+  namespace: crew
+  labels: &labels
+    app.kubernetes.io/name: __CREW__
+    app.kubernetes.io/part-of: crew
+    fleet/crew: __CREW__
+spec:
+  selector:
+    matchLabels: { fleet/crew: __CREW__ }
+  template:
+    metadata:
+      labels: *labels
+      annotations: { fleet/crew-port: "__CREW_PORT__" }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: fleet/class
+                    operator: In
+                    values: ["carrier", "destroyer", "cargo", "patrol", "fishing", "submarine"]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: crew
+          image: __IMAGE__
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              umask 077
+              # 任務紀錄放在船的磁碟上，重新部署後還在；那個目錄不能寫時退回 pod 的暫存空間。
+              state=/state
+              [ -w "$state" ] || state=/work/state
+              mkdir -p /work/config /work/home "$state"
+              for f in credentials.json mcp-auth.json; do
+                if [ -s "/run/secrets/crew/$f" ]; then cp "/run/secrets/crew/$f" "/work/config/$f"; fi
+              done
+              # image 是唯讀的，從可寫的副本執行。每次啟動都重建。
+              rm -rf /work/crew
+              mkdir -p /work/crew
+              cp -R /srv/crew/agents /srv/crew/package.json /srv/crew/tsconfig.json /work/crew/
+              ln -s /srv/crew/node_modules /work/crew/node_modules
+              exec agent-sdk serve --dir /work/crew/agents --host 0.0.0.0 --port __CREW_PORT__ \
+                --state-root "$state" --allow-anonymous --no-docs
+          env:
+            - { name: HOME, value: /work/home }
+            - { name: AGENT_SERVE_CONFIG_DIR, value: /work/config }
+            - name: FLEET_NODE
+              valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+            - name: FLEET_POD
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - name: CURSOR_API_KEY
+              valueFrom: { secretKeyRef: { name: __CREW__-credentials, key: cursor-api-key, optional: true } }
+            - name: CURSOR_SERVICE_ACCOUNT_KEY
+              valueFrom: { secretKeyRef: { name: __CREW__-credentials, key: cursor-service-account-key, optional: true } }
+          ports:
+            - { name: http, containerPort: __CREW_PORT__ }
+          startupProbe:
+            httpGet: { path: /v1/agents, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: { path: /v1/agents, port: http }
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: work, mountPath: /work }
+            - { name: tmp, mountPath: /tmp }
+            - { name: state, mountPath: /state, subPath: __CREW__ }
+            - { name: credentials, mountPath: /run/secrets/crew, readOnly: true }
+      volumes:
+        - name: work
+          emptyDir: { sizeLimit: 2Gi }
+        - name: tmp
+          emptyDir: { sizeLimit: 1Gi }
+        - name: state
+          persistentVolumeClaim: { claimName: crew-state }
+        - name: credentials
+          secret: { secretName: __CREW__-credentials, optional: true }

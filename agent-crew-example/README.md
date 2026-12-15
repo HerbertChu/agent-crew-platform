@@ -1,0 +1,51 @@
+# agent-crew-example
+
+一組最小的 crew：一個叫 `hello` 的 agent，加上一個自訂工具 `where_am_i`，會回報自己在哪艘船上執行。
+
+## 在自己電腦上試
+
+需要 Node.js 22 以上。
+
+```bash
+npm install
+npm run check                 # 型別檢查
+npx agent-sdk tool call where_am_i --dir agents/hello --input '{}'   # 直接呼叫工具，不用模型
+```
+
+要讓 agent 真的回答問題，需要你自己的 Cursor 帳號：
+
+```bash
+npx agent-sdk login           # 或設定環境變數 CURSOR_API_KEY
+npx agent-sdk run --dir agents/hello --message "你在哪裡執行？"
+```
+
+## 檔案
+
+| 檔案 | 內容 |
+|---|---|
+| `agents/hello/bot/agent.ts` | agent 的描述，以及可用的內建工具 |
+| `agents/hello/bot/instructions.md` | agent 的指示：做什麼、不做什麼、怎麼回答 |
+| `agents/hello/bot/tools/where_am_i.ts` | 自訂工具，檔名就是工具名稱 |
+| `crew/Dockerfile` | crew 的 image |
+| `crew/crew.yaml` | 在艦隊上怎麼執行：上哪些船、資源上限、憑證 |
+| `crew/crew-up.sh` | 部署到艦隊 |
+
+## 改成自己的
+
+1. 複製整個目錄，改掉 `package.json` 的 `name` 和 `crew/crew-up.sh` 的 `CREW`。
+2. 把 `agents/hello` 改名，改寫 `instructions.md`。要多個 agent 就在 `agents/` 下多放幾個目錄；與 crew 同名的是入口，沒有同名的就用清單上的第一個。
+3. 要連外部服務就在 `bot/tools/` 加工具。
+
+token 和密碼不要寫進程式、指示或 Dockerfile。
+
+## 上艦隊
+
+部署需要平台工具與管理者權限，**請找平台管理者執行**：
+
+```bash
+PLATFORM_DIR=<平台工具的位置> ./crew/crew-up.sh
+```
+
+部署後，每艘符合 `crew.yaml` 艦種條件的船上都會有一組，可以從 dashboard 派任務。
+
+crew 是大家共用的：不管誰派任務，用的都是部署時放進去的那份 Cursor 憑證與額度。

@@ -1,0 +1,19 @@
+{
+  "name": "agent-crew-example",
+  "private": true,
+  "type": "module",
+  "description": "A minimal crew with one agent.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "agent-sdk dev agents",
+    "crew:up": "./crew/crew-up.sh"
+  },
+  "dependencies": {
+    "@grok/agent-sdk": "0.7.6",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "6.0.3"
+  }
+}
