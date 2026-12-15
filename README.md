@@ -4,7 +4,7 @@
 
 - **[Agent Crew Dashboard](https://github.com/HerbertChu/agent-crew-platform/releases/latest)**：看艦隊有哪些船、派任務給 agent、看進度、核准操作的桌面 app
 - **[加入艦隊的方法](#加入艦隊)**
-- **[agent-crew-example](agent-crew-example)**：一組最小的 crew，可以複製來寫自己的 agent
+- **[agent-crew-example](agent-crew-example)**：一組最小的 crew，含一個有網頁的 agent，可以複製來寫自己的
 
 | 名詞 | 意思 |
 |---|---|

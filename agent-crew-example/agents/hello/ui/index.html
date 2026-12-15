@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>hello</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>hello</h1>
+      <p id="where">正在查詢所在的船…</p>
+      <ol id="log" aria-live="polite"></ol>
+      <form id="form">
+        <label for="text">要請 agent 做什麼？</label>
+        <textarea id="text" rows="3" maxlength="4000" placeholder="例如：你在哪裡執行？" required></textarea>
+        <button>送出</button>
+      </form>
+    </main>
+  </body>
+</html>

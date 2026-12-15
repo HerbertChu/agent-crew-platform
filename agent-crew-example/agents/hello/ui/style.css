@@ -1,0 +1,11 @@
+:root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; }
+h1 { font-size: 1.4rem; }
+#log { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+#log li { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.75rem 1rem; border: 1px solid #8886; border-radius: 0.5rem; }
+#log li.me { background: #8882; }
+#log li.failed { border-color: #d33; }
+form { display: grid; gap: 0.5rem; }
+textarea, button { font: inherit; padding: 0.5rem 0.75rem; }
+button { justify-self: end; }

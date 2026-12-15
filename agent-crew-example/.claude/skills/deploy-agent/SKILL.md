@@ -41,6 +41,19 @@ crew-agent new <slug> --crew-dir . --description "<一句話用途>"
 - **自訂工具**：放在 `bot/tools/<名稱>.ts`，檔名就是模型看到的工具名稱，寫法照 `agents/hello/bot/tools/where_am_i.ts`。
 - 與 crew 同名的 agent 是 dashboard 派任務的入口；沒有同名的，就用清單上的第一個。
 
+**agent 自己的網頁**（選用，使用者要求才加）。一組 crew 只能有一個 agent 有網頁，範例裡是 `hello`，寫在 `crew/shared.yaml` 的 `ui.agent`。
+要換成別的 agent，先移除 `hello` 的 `ui/`、`bot/channels/ui.ts` 與 `shared.yaml` 裡的 `ui`，再執行：
+
+```bash
+crew-agent ui <slug> --crew-dir . --title "<標題>"
+```
+
+- 網頁放在 `agents/<slug>/ui/`，能呼叫的操作寫在 `bot/channels/ui.ts`。網頁裡用相對路徑（`./app.js`、`./ask`），不要另外開 web server。
+- **打得開網頁的人都能用 `ui.ts` 裡的每個操作**，用的是這組 crew 的額度與憑證。只提供需要的操作、輸入用 schema 檢查。
+  有網頁的 agent 不要開 `shell`，已經開了要告訴使用者。
+- agent 的回答用 `textContent` 顯示，不要當成 HTML。
+- 看船上的網頁用 `kubectl port-forward`，做法在 README 的「網頁」。要給別人直接開網址，請使用者找平台管理者。
+
 ### 4. 本機檢查
 
 ```bash
