@@ -29,6 +29,7 @@ npx agent-sdk run --dir agents/hello --message "你在哪裡執行？"
 | `crew/Dockerfile` | crew 的 image |
 | `crew/crew.yaml` | 在艦隊上怎麼執行：上哪些船、資源上限、憑證 |
 | `crew/crew-up.sh` | 部署到艦隊 |
+| `.claude/skills/deploy-agent` | 給 coding agent 用的步驟（`.cursor/skills` 指到同一份） |
 
 ## 改成自己的
 
@@ -37,6 +38,14 @@ npx agent-sdk run --dir agents/hello --message "你在哪裡執行？"
 3. 要連外部服務就在 `bot/tools/` 加工具。
 
 token 和密碼不要寫進程式、指示或 Dockerfile。
+
+### 用 coding agent 幫忙
+
+這個目錄附了一個 skill：[`deploy-agent`](.claude/skills/deploy-agent/SKILL.md)。在這個目錄開啟 Claude Code 或 Cursor，直接說要做什麼：
+
+> 新增一個 agent，幫我把 commit 整理成 release notes
+
+它會先問清楚用途和工具，再寫 agent、檢查，並在你同意後部署、確認每艘船都有。複製這個目錄時，記得連隱藏的 `.claude` 和 `.cursor` 一起複製。
 
 ## 上艦隊
 
